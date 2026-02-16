@@ -1,0 +1,72 @@
+version: "3.9"
+
+services:
+  php:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: photoalbum-php
+    environment:
+      YII_ENV: prod
+      DB_DSN: "mysql:host=db;dbname=yii2"
+      DB_USER: "yii"
+      DB_PASS: "yii"
+      SEED_PASSWORD: "${SEED_PASSWORD:-ChangeMe_123!}"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal
+    restart: unless-stopped
+    volumes:
+      - runtime:/app/runtime
+      - assets:/app/web/assets
+
+  nginx:
+    build:
+      context: .
+      dockerfile: docker/nginx/Dockerfile
+    container_name: photoalbum-nginx
+    ports:
+      - "8080:80"
+    depends_on:
+      - php
+    networks:
+      - public
+      - internal
+    restart: unless-stopped
+    volumes:
+      - assets:/app/web/assets
+
+  db:
+    image: mysql:8.0
+    container_name: photoalbum-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: yii2
+      MYSQL_USER: yii
+      MYSQL_PASSWORD: yii
+    ports:
+      - "33061:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+    networks:
+      - internal
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -proot --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  dbdata:
+  runtime:
+  assets:
+
+networks:
+  public:
+    driver: bridge
+  internal:
+    driver: bridge
+    internal: true
