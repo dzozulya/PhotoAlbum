@@ -42,14 +42,23 @@ $config = [
             ],
         ],
         'db' => $db,
-        /*
         'urlManager' => [
             'enablePrettyUrl' => true,
             'showScriptName' => false,
             'rules' => [
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => ['users' => 'user'],
+                    'pluralize' => false,
+                ],
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => ['albums' => 'album'],
+                    'pluralize' => false,
+                ],
             ],
         ],
-        */
+
     ],
     'params' => $params,
 ];
