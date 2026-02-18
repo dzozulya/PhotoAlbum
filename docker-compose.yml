@@ -16,6 +16,7 @@ services:
     depends_on:
       - db
     networks:
+      - public
       - internal
     restart: unless-stopped
     env_file:
